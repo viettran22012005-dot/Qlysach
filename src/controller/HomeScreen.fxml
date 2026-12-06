@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.HomeController" prefWidth="1120" prefHeight="680"
+            stylesheets="@home.css" styleClass="home-root">
+    <top>
+        <VBox styleClass="header-card">
+            <padding><Insets top="22" right="28" bottom="20" left="28"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="18">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="QUẢN LÝ THƯ VIỆN" styleClass="eyebrow"/>
+                    <Label text="Danh sách sách" styleClass="page-title"/>
+                </VBox>
+                <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="user-chip">
+                    <Label text="Đang sử dụng:" styleClass="muted-label"/>
+                    <Label fx:id="userNameLabel" text="Khách" styleClass="user-name"/>
+                </HBox>
+                <Button fx:id="logoutButton" text="Đăng xuất" onAction="#handleLogout" styleClass="button-logout"/>
+            </HBox>
+            <HBox spacing="9" styleClass="toolbar">
+                <Button text="Thêm sách" onAction="#handleAdd" styleClass="button-primary"/>
+                <Button text="Sửa" onAction="#handleEdit" styleClass="button-neutral"/>
+                <Button text="Xóa" onAction="#handleDelete" styleClass="button-danger"/>
+                <Button text="Làm mới" onAction="#handleRefresh" styleClass="button-neutral"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="10" styleClass="content-area">
+            <padding><Insets top="22" right="28" bottom="12" left="28"/></padding>
+            <TableView fx:id="bookTable" VBox.vgrow="ALWAYS" styleClass="books-table">
+                <columns>
+                    <TableColumn fx:id="idColumn" text="Mã" prefWidth="58" minWidth="48"/>
+                    <TableColumn fx:id="titleColumn" text="Tên sách" prefWidth="195" minWidth="120"/>
+                    <TableColumn fx:id="authorColumn" text="Tác giả" prefWidth="145" minWidth="90"/>
+                    <TableColumn fx:id="isbnColumn" text="ISBN" prefWidth="125" minWidth="90"/>
+                    <TableColumn fx:id="genreColumn" text="Thể loại" prefWidth="115" minWidth="80"/>
+                    <TableColumn fx:id="yearColumn" text="Năm xuất bản" prefWidth="100" minWidth="88"/>
+                    <TableColumn fx:id="quantityColumn" text="Số lượng" prefWidth="85" minWidth="72"/>
+                    <TableColumn fx:id="priceColumn" text="Giá" prefWidth="125" minWidth="92"/>
+                </columns>
+                <placeholder>
+                    <Label text="Không có dữ liệu sách." styleClass="empty-message"/>
+                </placeholder>
+            </TableView>
+            <Label fx:id="statusLabel" text="Tổng số sách: 0" styleClass="status-label"/>
+        </VBox>
+    </center>
+</BorderPane>
