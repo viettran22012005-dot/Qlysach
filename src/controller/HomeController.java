@@ -86,8 +86,7 @@ public class HomeController {
         if (confirmation.showAndWait().filter(ButtonType.OK::equals).isEmpty()) return;
 
         UserSession.clearInstance();
-        // Màn hình này sẽ tự chuyển về đăng nhập sau khi Người 3 thêm LoginForm.fxml.
-        URL loginForm = HomeController.class.getResource("/controller/LoginForm.fxml");
+        URL loginForm = HomeController.class.getResource("/view/LoginForm.fxml");
         Stage stage = (Stage) logoutButton.getScene().getWindow();
         if (loginForm == null) {
             showInfo("Chưa có màn hình đăng nhập, sẽ đóng ứng dụng");
