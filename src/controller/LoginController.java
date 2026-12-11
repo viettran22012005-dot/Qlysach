@@ -37,11 +37,6 @@ public class LoginController {
             messageLabel.setText("Email không đúng định dạng.");
             return;
         }
-        if (password.trim().length() < 6) {
-            messageLabel.setText("Mật khẩu phải có ít nhất 6 ký tự.");
-            return;
-        }
-
         try {
             User user = UserDAO.getUserByEmail(email);
             // Keep the error generic so login does not reveal whether an email exists.

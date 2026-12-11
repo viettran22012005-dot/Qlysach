@@ -35,7 +35,6 @@
     </HBox>
     <!-- DatePicker trả về LocalDate. -->
     <DatePicker fx:id="birthdayPicker" promptText="Ngày sinh" maxWidth="Infinity"/>
-    <TextField fx:id="courseField" promptText="Khóa học"/>
     <!-- Hai ô nhập mật khẩu được che nội dung. -->
     <PasswordField fx:id="passwordField" promptText="Mật khẩu"/>
     <PasswordField fx:id="confirmPasswordField" promptText="Nhập lại mật khẩu"/>

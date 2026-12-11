@@ -33,7 +33,6 @@ public class RegisterController {
     @FXML private CheckBox maleCheckBox;
     @FXML private CheckBox femaleCheckBox;
     @FXML private DatePicker birthdayPicker;
-    @FXML private TextField courseField;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmPasswordField;
     @FXML private Label messageLabel;
@@ -61,13 +60,13 @@ public class RegisterController {
         // Lấy và chuẩn hóa dữ liệu từ các ô nhập.
         String email = emailField.getText().trim();
         String fullName = fullNameField.getText().trim();
-        String course = courseField.getText().trim();
+        String course = ""; // Giá trị rỗng để tương thích với cột KhoaHoc của database hiện tại.
         String password = passwordField.getText();
         String confirmPassword = confirmPasswordField.getText();
 
         // Kiểm tra bắt buộc nhập đủ thông tin.
         // Check trimmed required fields while preserving the entered password.
-        if (email.isEmpty() || fullName.isEmpty() || course.isEmpty()
+        if (email.isEmpty() || fullName.isEmpty()
                 || password.trim().isEmpty() || confirmPassword.trim().isEmpty()
                 || birthdayPicker.getValue() == null) {
             messageLabel.setText("Vui lòng nhập đầy đủ thông tin.");

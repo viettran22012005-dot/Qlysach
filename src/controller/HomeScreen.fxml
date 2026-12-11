@@ -3,49 +3,131 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="controller.HomeController" prefWidth="1120" prefHeight="680"
-            stylesheets="@home.css" styleClass="home-root">
+            fx:id="homeRoot" fx:controller="controller.HomeController" prefWidth="1120" prefHeight="680"
+            stylesheets="@home.css" styleClass="home-root" onKeyPressed="#handleKeyPressed">
     <top>
-        <VBox styleClass="header-card">
-            <padding><Insets top="22" right="28" bottom="20" left="28"/></padding>
-            <HBox alignment="CENTER_LEFT" spacing="18">
-                <VBox spacing="4" HBox.hgrow="ALWAYS">
+        <VBox styleClass="header-card" spacing="12">
+            <padding><Insets top="16" right="24" bottom="15" left="24"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="title-row">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="QUẢN LÝ THƯ VIỆN" styleClass="eyebrow"/>
                     <Label text="Danh sách sách" styleClass="page-title"/>
                 </VBox>
-                <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="user-chip">
-                    <Label text="Đang sử dụng:" styleClass="muted-label"/>
-                    <Label fx:id="userNameLabel" text="Khách" styleClass="user-name"/>
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="user-area">
+                    <Label fx:id="avatarLabel" text="K" styleClass="avatar"/>
+                    <VBox spacing="1">
+                        <Label fx:id="userRoleLabel" text="Khách" styleClass="muted-label"/>
+                        <Label fx:id="userNameLabel" text="Khách" styleClass="user-name"/>
+                    </VBox>
                 </HBox>
                 <Button fx:id="logoutButton" text="Đăng xuất" onAction="#handleLogout" styleClass="button-logout"/>
             </HBox>
-            <HBox spacing="9" styleClass="toolbar">
-                <Button text="Thêm sách" onAction="#handleAdd" styleClass="button-primary"/>
-                <Button text="Sửa" onAction="#handleEdit" styleClass="button-neutral"/>
-                <Button text="Xóa" onAction="#handleDelete" styleClass="button-danger"/>
+
+            <HBox spacing="9" alignment="CENTER_LEFT" styleClass="toolbar">
+                <Button fx:id="addButton" text="＋  Thêm sách" onAction="#handleAdd" styleClass="button-primary"/>
+                <Button fx:id="editButton" text="Sửa" onAction="#handleEdit" styleClass="button-neutral"/>
+                <Button fx:id="deleteButton" text="Xóa" onAction="#handleDelete" styleClass="button-danger"/>
                 <Button text="Làm mới" onAction="#handleRefresh" styleClass="button-neutral"/>
+                <Button fx:id="sellButton" text="Bán sách" onAction="#handleSell" styleClass="button-primary"/>
+                <Button fx:id="invoiceHistoryButton" text="Quản lý hóa đơn" onAction="#handleInvoiceHistory"
+                        styleClass="button-neutral"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="filter-row">
+                <TextField fx:id="searchField" promptText="Tìm tên sách, tác giả hoặc ISBN..."
+                           styleClass="search-field" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="clearSearchButton" text="Xóa tìm" onAction="#handleClearSearch"
+                        styleClass="button-quiet"/>
+                <ComboBox fx:id="genreFilter" promptText="Tất cả thể loại" styleClass="genre-filter"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="quick-controls">
+                <CheckBox fx:id="inStockFilter" text="Còn hàng" styleClass="quick-filter"/>
+                <CheckBox fx:id="favoritesFilter" text="Chỉ yêu thích" styleClass="quick-filter"/>
+                <Label text="Sắp xếp nhanh" styleClass="muted-label"/>
+                <ComboBox fx:id="quickSortFilter" prefWidth="150" styleClass="quick-sort-filter"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Gợi ý cho tôi" onAction="#handleSuggest" styleClass="button-neutral"/>
+            </HBox>
+
+            <HBox spacing="10" styleClass="stats-row">
+                <VBox spacing="5" styleClass="stat-card stat-card-blue" HBox.hgrow="ALWAYS">
+                    <Label text="TỔNG ĐẦU SÁCH" styleClass="stat-caption"/>
+                    <Label fx:id="totalTitlesLabel" text="0" styleClass="stat-value"/>
+                </VBox>
+                <VBox spacing="5" styleClass="stat-card stat-card-violet" HBox.hgrow="ALWAYS">
+                    <Label text="TỔNG SỐ LƯỢNG" styleClass="stat-caption"/>
+                    <Label fx:id="totalQuantityLabel" text="0" styleClass="stat-value"/>
+                </VBox>
+                <VBox fx:id="totalValueCard" spacing="5" styleClass="stat-card stat-card-green" HBox.hgrow="ALWAYS">
+                    <Label text="GIÁ TRỊ KHO" styleClass="stat-caption"/>
+                    <Label fx:id="totalValueLabel" text="0 đ" styleClass="stat-value"/>
+                </VBox>
+                <VBox spacing="5" styleClass="stat-card stat-card-orange" HBox.hgrow="ALWAYS">
+                    <Label text="SẮP HẾT (DƯỚI 10)" styleClass="stat-caption"/>
+                    <Label fx:id="lowStockLabel" text="0" styleClass="stat-value"/>
+                </VBox>
+                <VBox spacing="5" styleClass="stat-card stat-card-red" HBox.hgrow="ALWAYS">
+                    <Label text="HẾT HÀNG" styleClass="stat-caption"/>
+                    <Label fx:id="outOfStockLabel" text="0" styleClass="stat-value"/>
+                </VBox>
             </HBox>
         </VBox>
     </top>
     <center>
-        <VBox spacing="10" styleClass="content-area">
-            <padding><Insets top="22" right="28" bottom="12" left="28"/></padding>
-            <TableView fx:id="bookTable" VBox.vgrow="ALWAYS" styleClass="books-table">
-                <columns>
-                    <TableColumn fx:id="idColumn" text="Mã" prefWidth="58" minWidth="48"/>
-                    <TableColumn fx:id="titleColumn" text="Tên sách" prefWidth="195" minWidth="120"/>
-                    <TableColumn fx:id="authorColumn" text="Tác giả" prefWidth="145" minWidth="90"/>
-                    <TableColumn fx:id="isbnColumn" text="ISBN" prefWidth="125" minWidth="90"/>
-                    <TableColumn fx:id="genreColumn" text="Thể loại" prefWidth="115" minWidth="80"/>
-                    <TableColumn fx:id="yearColumn" text="Năm xuất bản" prefWidth="100" minWidth="88"/>
-                    <TableColumn fx:id="quantityColumn" text="Số lượng" prefWidth="85" minWidth="72"/>
-                    <TableColumn fx:id="priceColumn" text="Giá" prefWidth="125" minWidth="92"/>
-                </columns>
-                <placeholder>
-                    <Label text="Không có dữ liệu sách." styleClass="empty-message"/>
-                </placeholder>
-            </TableView>
-            <Label fx:id="statusLabel" text="Tổng số sách: 0" styleClass="status-label"/>
-        </VBox>
+        <HBox fx:id="mainContent" spacing="14" styleClass="main-content">
+            <padding><Insets top="12" right="24" bottom="12" left="24"/></padding>
+            <VBox fx:id="tablePanel" spacing="8" styleClass="content-area" HBox.hgrow="ALWAYS">
+                <TableView fx:id="bookTable" VBox.vgrow="ALWAYS" styleClass="books-table">
+                    <columns>
+                        <TableColumn fx:id="idColumn" text="Mã" prefWidth="68" minWidth="64"/>
+                        <TableColumn fx:id="coverColumn" text="Bìa" prefWidth="62" minWidth="54" sortable="false"/>
+                        <TableColumn fx:id="favoriteColumn" text="☆" prefWidth="48" minWidth="48" sortable="false"/>
+                        <TableColumn fx:id="titleColumn" text="Tên sách" prefWidth="195" minWidth="94"/>
+                        <TableColumn fx:id="authorColumn" text="Tác giả" prefWidth="145" minWidth="72"/>
+                        <TableColumn fx:id="isbnColumn" text="ISBN" prefWidth="125" minWidth="76"/>
+                        <TableColumn fx:id="genreColumn" text="Thể loại" prefWidth="115" minWidth="96"/>
+                        <TableColumn fx:id="yearColumn" text="Năm xuất bản" prefWidth="140" minWidth="104"/>
+                        <TableColumn fx:id="quantityColumn" text="Số lượng" prefWidth="90" minWidth="65"/>
+                        <TableColumn fx:id="priceColumn" text="Giá" prefWidth="130" minWidth="86"/>
+                    </columns>
+                    <placeholder>
+                        <VBox fx:id="tablePlaceholder" alignment="CENTER" spacing="6" styleClass="empty-state">
+                            <Label fx:id="emptyMessageLabel" text="Chưa có sách nào, bấm Thêm sách để bắt đầu"
+                                   styleClass="empty-title" wrapText="true"/>
+                            <Label fx:id="emptyHintLabel" text="" styleClass="empty-hint" wrapText="true"/>
+                        </VBox>
+                    </placeholder>
+                </TableView>
+                <Label fx:id="statusLabel" text="Tổng số sách: 0" styleClass="status-label"/>
+            </VBox>
+            <ScrollPane fx:id="detailsPanel" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        minWidth="230" prefWidth="230" maxWidth="250" styleClass="details-scroll">
+                <content>
+                    <VBox spacing="12" alignment="TOP_CENTER" styleClass="details-content">
+                        <Label fx:id="detailEmptyLabel" text="Chọn một cuốn sách để xem chi tiết"
+                               wrapText="true" styleClass="detail-empty"/>
+                        <StackPane fx:id="detailCoverContainer" prefWidth="180" prefHeight="270"
+                                   minWidth="180" minHeight="270" visible="false" managed="false"
+                                   styleClass="cover-frame cover-large"/>
+                        <VBox fx:id="detailInfoBox" spacing="8" visible="false" managed="false"
+                              styleClass="detail-info">
+                            <Label fx:id="detailTitleLabel" wrapText="true" styleClass="detail-title"/>
+                            <Button fx:id="detailFavoriteButton" text="☆ Yêu thích" onAction="#handleToggleSelectedFavorite"
+                                    disable="true" styleClass="button-quiet detail-favorite"/>
+                            <Label fx:id="detailAuthorLabel" wrapText="true" styleClass="detail-value"/>
+                            <Label fx:id="detailGenreLabel" styleClass="genre-chip"/>
+                            <Label fx:id="detailYearLabel" styleClass="detail-value"/>
+                            <Label fx:id="detailQuantityLabel" styleClass="detail-quantity"/>
+                            <Label fx:id="detailPriceLabel" styleClass="detail-value"/>
+                            <Label fx:id="detailIsbnLabel" wrapText="true" styleClass="detail-value"/>
+                            <Label text="Mô tả" styleClass="detail-caption"/>
+                            <TextArea fx:id="detailDescriptionArea" editable="false" wrapText="true"
+                                      prefRowCount="5" styleClass="detail-description"/>
+                        </VBox>
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </HBox>
     </center>
 </BorderPane>
