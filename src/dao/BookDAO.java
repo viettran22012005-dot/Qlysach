@@ -2,6 +2,8 @@ package dao;
 
 import model.Book;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -27,11 +29,14 @@ public class BookDAO {
     private static final String TABLE = "[tblBook]";
 
     private static Connection getConnection() throws SQLException {
-        String databasePath = Paths.get(System.getProperty("user.dir"), "lib", "QLSach.accdb")
+        Path databaseFile = Paths.get(System.getProperty("user.dir"), "lib", "QLSach.accdb")
                 .toAbsolutePath()
-                .normalize()
-                .toString()
-                .replace('\\', '/');
+                .normalize();
+        // Report the resolved database path when the Access file is missing.
+        if (!Files.isRegularFile(databaseFile)) {
+            throw new SQLException("Không tìm thấy cơ sở dữ liệu: " + databaseFile);
+        }
+        String databasePath = databaseFile.toString().replace('\\', '/');
         return DriverManager.getConnection("jdbc:ucanaccess://" + databasePath);
     }
 
