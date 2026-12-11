@@ -10,6 +10,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -20,6 +21,7 @@ import javafx.stage.Stage;
 import model.User;
 
 import java.io.IOException;
+import java.net.URL;
 // Import SQLException để bắt lỗi Access.
 import java.sql.SQLException;
 
@@ -55,7 +57,7 @@ public class RegisterController {
 
     // Phương thức được gọi khi nhấn nút Đăng ký.
     @FXML
-    private void handleRegister() {
+    private void handleRegister(ActionEvent event) {
         // Lấy và chuẩn hóa dữ liệu từ các ô nhập.
         String email = emailField.getText().trim();
         String fullName = fullNameField.getText().trim();
@@ -64,15 +66,20 @@ public class RegisterController {
         String confirmPassword = confirmPasswordField.getText();
 
         // Kiểm tra bắt buộc nhập đủ thông tin.
+        // Check trimmed required fields while preserving the entered password.
         if (email.isEmpty() || fullName.isEmpty() || course.isEmpty()
-                || password.isEmpty() || confirmPassword.isEmpty()
+                || password.trim().isEmpty() || confirmPassword.trim().isEmpty()
                 || birthdayPicker.getValue() == null) {
             messageLabel.setText("Vui lòng nhập đầy đủ thông tin.");
             return;
         }
         // Kiểm tra email có đúng dạng text@domain hay không.
-        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
             messageLabel.setText("Email không đúng định dạng.");
+            return;
+        }
+        if (password.trim().length() < 6) {
+            messageLabel.setText("Mật khẩu phải có ít nhất 6 ký tự.");
             return;
         }
         // Kiểm tra hai mật khẩu phải trùng nhau.
@@ -109,6 +116,10 @@ public class RegisterController {
                 // Đổi màu chữ thành xanh nếu ghi thành công.
                 messageLabel.setStyle("-fx-text-fill: #187a2f;");
                 messageLabel.setText("Đăng ký thành công.");
+                // Confirm success before returning to the login form.
+                new Alert(Alert.AlertType.INFORMATION, "Đăng ký thành công. Vui lòng đăng nhập.")
+                        .showAndWait();
+                switchScene(event, "/view/LoginForm.fxml");
             // Chạy nếu insert không làm thay đổi dòng nào.
             } else {
                 messageLabel.setText("Không thể đăng ký tài khoản.");
@@ -129,13 +140,23 @@ public class RegisterController {
     // Tải FXML mới và thay Scene trong cửa sổ hiện tại.
     private void switchScene(ActionEvent event, String fxmlPath) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
+            URL location = getClass().getResource(fxmlPath);
+            if (location == null) {
+                showErrorAlert("Không tìm thấy màn hình: " + fxmlPath);
+                return;
+            }
+            Parent root = FXMLLoader.load(location);
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             stage.setScene(new Scene(root));
+            stage.setTitle("Đăng nhập");
             stage.centerOnScreen();
-        } catch (IOException exception) {
-            messageLabel.setText("Không thể mở màn hình.");
+        } catch (IOException | RuntimeException exception) {
+            showErrorAlert("Không thể mở màn hình: " + exception.getMessage());
             exception.printStackTrace();
         }
+    }
+
+    private void showErrorAlert(String message) {
+        new Alert(Alert.AlertType.ERROR, message).showAndWait();
     }
 }
