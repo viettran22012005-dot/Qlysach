@@ -28,7 +28,6 @@ public class LoginController {
         String email = emailField.getText().trim();
         String password = passwordField.getText();
 
-        // Validate trimmed fields before querying the database.
         if (email.isEmpty() || password.trim().isEmpty()) {
             messageLabel.setText("Vui lòng nhập email và mật khẩu.");
             return;
@@ -39,7 +38,6 @@ public class LoginController {
         }
         try {
             User user = UserDAO.getUserByEmail(email);
-            // Keep the error generic so login does not reveal whether an email exists.
             if (user == null || !password.equals(user.getMatKhau())) {
                 messageLabel.setText("Email hoặc mật khẩu không đúng.");
             } else {
